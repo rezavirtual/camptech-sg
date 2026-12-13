@@ -1185,7 +1185,7 @@ footer.camp-footer {
           ${p.isHighTicket ? 'Top Performance' : 'Popular Pick'}
         </span>
         <a href="${detailLink}" class="card-media-link" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 36px 14px 14px 14px; box-sizing: border-box; text-decoration: none;">
-          <img src="${imgSrc}" alt="${p.title}" class="card-img" style="max-width: 90%; max-height: 185px; width: auto; height: auto; object-fit: contain; margin: auto; display: block;" loading="lazy" onerror="this.src='${p.imageUrl}'">
+          <img src="${imgSrc}" alt="${p.title}" class="card-img" style="max-width: 90%; max-height: 185px; width: auto; height: auto; object-fit: contain; margin: auto; display: block;" loading="lazy" onerror="this.onerror=null;this.src='${p.imageUrl}'">
         </a>
       </div>
       <div class="card-body">
@@ -1610,7 +1610,7 @@ footer.camp-footer {
         <span>CampTech SG</span>
       </a>
       <nav class="nav-menu">
-        <a href="../index.html" class="nav-link">All Gear (52)</a>
+        <a href="../index.html" class="nav-link">All Gear (${allProducts.length})</a>
         <a href="../category/${product.categorySlug}.html" class="nav-link">${product.category}</a>
       </nav>
     </div>
@@ -1630,7 +1630,7 @@ footer.camp-footer {
         </div>
 
         <div class="detail-gallery">
-          <img src="../assets/products/${product.imageFile}" alt="${product.title}" class="detail-img" onerror="this.src='${product.officialImageUrl}'">
+          <img src="../assets/products/${product.imageFile}" alt="${product.title}" class="detail-img" onerror="this.onerror=null;this.src='${product.imageUrl}'">
         </div>
 
         <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 12px;">Singapore Environmental & Field Specifications</h2>
@@ -1709,7 +1709,7 @@ footer.camp-footer {
         <span>CampTech SG</span>
       </a>
       <nav class="nav-menu">
-        <a href="../index.html" class="nav-link">All Gear (52)</a>
+        <a href="../index.html" class="nav-link">All Gear (${products.length})</a>
         <a href="../index.html#guides" class="nav-link">All Guides</a>
       </nav>
     </div>

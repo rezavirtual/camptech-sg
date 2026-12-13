@@ -19,9 +19,9 @@ const urls = [
   { loc: `${baseUrl}/category/gear-tools-furniture.html`, priority: '0.9', changefreq: 'weekly' },
   { loc: `${baseUrl}/category/outdoor-electronics-power.html`, priority: '0.9', changefreq: 'weekly' },
   { loc: `${baseUrl}/category/outdoor-weatherproof-clothing.html`, priority: '0.9', changefreq: 'weekly' },
-  { loc: `${baseUrl}/guides/singapore-tropical-camping-essential-gear-guide.html`, priority: '0.8', changefreq: 'monthly' },
-  { loc: `${baseUrl}/guides/pulau-ubin-east-coast-park-campsite-checklist.html`, priority: '0.8', changefreq: 'monthly' },
-  { loc: `${baseUrl}/guides/monsoon-rainproof-camp-setup-singapore.html`, priority: '0.8', changefreq: 'monthly' }
+  { loc: `${baseUrl}/guides/singapore-coastal-camping-east-coast-park-permits-gear-guide.html`, priority: '0.8', changefreq: 'monthly' },
+  { loc: `${baseUrl}/guides/tropical-monsoon-rain-camping-malaysia-singapore-waterproofing-blueprint.html`, priority: '0.8', changefreq: 'monthly' },
+  { loc: `${baseUrl}/guides/pulau-ubin-overnight-bushcraft-camping-survival-gear-guide.html`, priority: '0.8', changefreq: 'monthly' }
 ];
 
 items.forEach(p => {

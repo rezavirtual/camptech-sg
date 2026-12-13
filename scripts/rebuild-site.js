@@ -15,3 +15,16 @@ const builder = new SiteBuilder(CONFIG.paths.dist);
 await builder.buildStaticSite(products);
 
 console.log('✔ CampTech SG rebuild complete.');
+
+// Permanent AURA Sales Manager SEO / OG / RSS / IndexNow / Cross-Links / Seasonal / Ads post-build hook
+try {
+  const { execFileSync } = await import('child_process');
+  const winPostBuild = 'C:\\AI\\SG-Affiliate-Hub\\agents\\sales-manager\\post-build-seo.js';
+  const localPostBuild = path.join(__dirname, 'aura-post-build', 'post-build-seo.js');
+  const postBuild = fs.existsSync(winPostBuild) ? winPostBuild : localPostBuild;
+  if (fs.existsSync(postBuild)) {
+    execFileSync(process.execPath, [postBuild, 'camp', ROOT], { stdio: 'inherit' });
+  }
+} catch (err) {
+  console.warn('[Post-Build Hook] Warning:', err.message);
+}
