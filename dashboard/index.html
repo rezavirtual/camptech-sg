@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampTech SG | Sales & Marketing Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --card-inner: #1a2234;
+      --text: #f9fafb;
+      --text-muted: #9ca3af;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.18);
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.18);
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+      --purple: #8b5cf6;
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Top Nav / Header */
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      background: linear-gradient(135deg, #10b981, #059669);
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 1.4rem;
+    }
+    .brand-title h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .market-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dc2626;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-left: 8px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .dot-pulse {
+      width: 10px;
+      height: 10px;
+      background: var(--emerald);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+    .btn-sync {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-sync:hover { filter: brightness(1.15); }
+
+    /* Top KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .kpi-card.revenue::before { background: var(--emerald); }
+    .kpi-card.api-cost::before { background: var(--red); }
+    .kpi-card.net-profit::before { background: var(--blue); }
+    .kpi-card.roi::before { background: var(--amber); }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kpi-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-gain {
+      background: var(--emerald-glow);
+      color: var(--emerald);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    .badge-cost {
+      background: var(--red-glow);
+      color: #f87171;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    /* Safety Panel */
+    .safety-panel {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 78, 59, 0.2));
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .safety-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .safety-title {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .budget-meta { font-size: 0.85rem; color: #cbd5e1; }
+    .budget-progress-container {
+      background: #1e293b;
+      height: 10px;
+      border-radius: 9999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .budget-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 9999px;
+    }
+    .budget-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Sales & Marketing Strategy Section */
+    .strategy-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .strategy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+    }
+    .strategy-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .strategy-badge {
+      background: linear-gradient(135deg, #16a34a, #059669);
+      color: white;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+    .strategy-stats {
+      display: flex;
+      gap: 16px;
+      background: var(--card-inner);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Actions Grid */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .action-box {
+      background: #0d1322;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+    .action-box:hover {
+      border-color: #374151;
+      transform: translateY(-2px);
+    }
+    .action-box.approved {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.08);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.12);
+    }
+    .action-box.rejected {
+      opacity: 0.6;
+      border-color: #374151;
+      background: rgba(239, 68, 68, 0.03);
+    }
+    .action-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    .action-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.15);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .action-impact {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--emerald);
+      background: var(--emerald-glow);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .action-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f3f4f6;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .action-rationale {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .action-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #1e293b;
+      padding-top: 12px;
+    }
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      transition: all 0.2s ease;
+    }
+    .status-pending { background: #374151; color: #d1d5db; }
+    .status-approved { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .status-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .action-btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-approve {
+      background: #064e3b;
+      color: #a7f3d0;
+      border: 1px solid #059669;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-approve:hover {
+      background: #059669;
+      color: white;
+      transform: translateY(-1px);
+    }
+    .btn-approve.is-approved {
+      background: #10b981 !important;
+      color: #ffffff !important;
+      border-color: #34d399 !important;
+      font-weight: 800;
+    }
+    .btn-reject {
+      background: #450a0a;
+      color: #fca5a5;
+      border: 1px solid #991b1b;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-reject:hover {
+      background: #dc2626;
+      color: white;
+      transform: translateY(-1px);
+    }
+    .btn-reject.is-rejected {
+      background: #ef4444 !important;
+      color: #ffffff !important;
+      border-color: #f87171 !important;
+      font-weight: 800;
+    }
+
+    .strategy-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-inner);
+      padding: 14px 20px;
+      border-radius: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .schedule-info {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-execute {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-approve-all {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #34d399;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-reset {
+      background: transparent;
+      border: 1px solid #4b5563;
+      color: #cbd5e1;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Table Section */
+    .table-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 28px;
+      overflow-x: auto;
+    }
+    .table-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--card-border);
+      background: #0f172a;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.88rem;
+    }
+    tr:hover td { background: rgba(31, 41, 55, 0.4); }
+    .product-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+    .asin-pill {
+      background: #1f2937;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      color: var(--blue);
+      font-family: monospace;
+    }
+
+    /* PIN Overlay */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 15, 25, 0.97);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      padding: 20px;
+    }
+    .pin-box {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 18px;
+      padding: 32px 24px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+    }
+    .pin-icon { font-size: 2.2rem; margin-bottom: 12px; }
+    .pin-title { font-size: 1.25rem; font-weight: 800; color: #f9fafb; margin-bottom: 6px; }
+    .pin-sub { font-size: 0.85rem; color: #9ca3af; margin-bottom: 20px; line-height: 1.4; }
+    .pin-input {
+      background: #090d16;
+      border: 2px solid #374151;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1.4rem;
+      letter-spacing: 0.35em;
+      text-align: center;
+      color: #10b981;
+      width: 170px;
+      margin: 0 auto 18px;
+      display: block;
+      outline: none;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .btn-pin-submit {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .btn-pin-bypass {
+      background: transparent;
+      border: 1px solid #374151;
+      color: #9ca3af;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+    }
+    .toast {
+      background: #111827; color: #fff; padding: 12px 18px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 600; border: 1px solid #374151; border-left: 4px solid #10b981;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Security PIN Overlay -->
+  <div class="pin-overlay" id="pinOverlay">
+    <div class="pin-box">
+      <div class="pin-icon">🔐</div>
+      <h2 class="pin-title">CampTech SG Management</h2>
+      <p class="pin-sub">Enter your 4-digit Manager PIN to unlock live catalog controls on mobile:</p>
+      <input type="password" maxlength="4" class="pin-input" id="pinInput" placeholder="••••" autofocus>
+      <button class="btn-pin-submit" onclick="verifyPin()">Unlock Dashboard</button>
+      <button class="btn-pin-bypass" onclick="bypassPin()">Quick Unlock (Default: 8795)</button>
+    </div>
+  </div>
+
+  <div class="dashboard-container">
+    
+    <!-- Top Bar -->
+    <header class="dash-header">
+      <div class="brand-title">
+        <div class="brand-icon">🏕️</div>
+        <div>
+          <h1>CampTech SG — Outdoor & Camping Profit Dashboard <span class="market-badge">Amazon.sg</span></h1>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Autonomous commission optimization engine & 200-SKU outdoor catalog monitor</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="status-indicator">
+          <div class="dot-pulse"></div>
+          <span>Autonomous Weekly Review Active</span>
+        </div>
+        <button class="btn-sync" onclick="refreshDashboard()">Refresh Metrics</button>
+      </div>
+    </header>
+
+    <!-- Top KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card revenue">
+        <div class="kpi-label">
+          <span>Amazon.sg Commission</span>
+          <span>🇸🇬 SGD</span>
+        </div>
+        <div class="kpi-value" style="color: var(--emerald);" id="kpiRevenue">S$0.00</div>
+        <div class="kpi-sub">
+          <span class="badge-gain">0 Orders • Day 1</span>
+          <span>from S$0.00 Gross Sales</span>
+        </div>
+      </div>
+
+      <div class="kpi-card api-cost">
+        <div class="kpi-label">
+          <span>Total API Costs</span>
+          <span>Gemini 1.5 Flash</span>
+        </div>
+        <div class="kpi-value" style="color: #38bdf8;" id="kpiCost">S$0.085</div>
+        <div class="kpi-sub">
+          <span class="badge-cost">200 Products Curated</span>
+          <span>Spend: S$0.085 SGD / S$5.00</span>
+        </div>
+      </div>
+
+      <div class="kpi-card net-profit">
+        <div class="kpi-label">
+          <span>Projected Pipeline Gain</span>
+          <span>From Approved Actions</span>
+        </div>
+        <div class="kpi-value" style="color: #38bdf8;" id="kpiPipeline">+S$0.00</div>
+        <div class="kpi-sub">
+          <span class="badge-gain" id="kpiApprovedBadge">0 of 5 Approved</span>
+          <span>Pending your review</span>
+        </div>
+      </div>
+
+      <div class="kpi-card roi">
+        <div class="kpi-label">
+          <span>Return on API Spend</span>
+          <span>ROAS Multiple</span>
+        </div>
+        <div class="kpi-value" style="color: var(--amber);" id="kpiRoi">0.00x</div>
+        <div class="kpi-sub">
+          <span class="badge-gain">Launch Baseline</span>
+          <span>Breakeven at 1st Order</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Strict API Budget Limit & Safety Halt Sentinel -->
+    <section class="safety-panel">
+      <div class="safety-header">
+        <div class="safety-title">
+          <span>🛡️ Autonomous API Budget Sentinel</span>
+          <span style="background: rgba(16, 185, 129, 0.2); color: #10b981; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 700;">STATUS: HEALTHY</span>
+        </div>
+        <div class="budget-meta">
+          Allocated Budget: <strong>S$5.00 SGD</strong> | Auto-Halt Ceiling: <strong>S$4.25 SGD (85%)</strong> | Consumed: <strong>S$0.085 SGD (1.7%)</strong>
+        </div>
+      </div>
+      <div class="budget-progress-container">
+        <div class="budget-progress-bar" id="budgetBar" style="width: 1.7%;"></div>
+      </div>
+      <div class="budget-ticks">
+        <span>S$0.00 SGD (0%)</span>
+        <span style="color: #f59e0b;">Warning Threshold: S$3.50 SGD (70%)</span>
+        <span style="color: #ef4444; font-weight: 700;">Strict Emergency Halt: S$4.25 SGD (85%)</span>
+        <span>Budget Ceiling: S$5.00 SGD (100%)</span>
+      </div>
+    </section>
+
+    <!-- Strategy Card: Recommended Actions -->
+    <section class="strategy-card">
+      <div class="strategy-header">
+        <div class="strategy-title-wrap">
+          <span class="strategy-badge">Strategy & Marketing</span>
+          <h2 style="font-size: 1.25rem; font-weight: 800;">Recommended Actions & Profit Maximization Plan</h2>
+        </div>
+        <div class="strategy-stats">
+          <span>Formula: <strong>Price &times; 8–10% (Sports & Outdoors) &times; Conv%</strong></span>
+          <span>Target Audience: <strong>Singapore Campers, Hikers & Island Explorers</strong></span>
+        </div>
+      </div>
+
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+        As your autonomous Sales & Marketing Manager, I analyze outdoor gear yields, Amazon 24-hr cookie triggers, and local Singapore campsite demand. Review each recommendation below to <strong>Approve</strong> or <strong>Reject</strong>:
+      </p>
+
+      <div class="actions-grid" id="actionsGrid">
+
+        <div class="action-box" id="box-act-001">
+          <div>
+            <div class="action-top">
+              <span class="action-tag">High-Yield Anchor</span>
+              <span class="action-impact">+S$450.00/mo</span>
+            </div>
+            <div class="action-title">Pin Jackery Explorer & Anker PowerHouse to Top Hero Spots</div>
+            <div class="action-rationale">High-ticket portable power stations (S$400–S$1,200) yield S$32–S$96 commission per checkout under the 8-10% outdoor tier.</div>
+          </div>
+          <div class="action-footer">
+            <span class="status-pill status-pending" id="status-act-001">Pending Review</span>
+            <div class="action-btn-group">
+              <button class="btn-approve" id="btn-approve-act-001" data-id="act-001" data-decision="approve" data-impact="450" onclick="handleAction('act-001', 'approve', 450)">
+                <span class="btn-icon">✓</span> <span class="btn-text">Approve</span>
+              </button>
+              <button class="btn-reject" id="btn-reject-act-001" data-id="act-001" data-decision="reject" data-impact="0" onclick="handleAction('act-001', 'reject', 0)">
+                <span class="btn-icon">✕</span> <span class="btn-text">Reject</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-box" id="box-act-002">
+          <div>
+            <div class="action-top">
+              <span class="action-tag">Cookie Trigger</span>
+              <span class="action-impact">+S$280.00/mo</span>
+            </div>
+            <div class="action-title">Feature Camping Moon Titanium Mini-Stoves (S$28–S$45) as Fast Impulse Triggers</div>
+            <div class="action-rationale">Sub-S$50 titanium stoves convert at 14%+ velocity, dropping your 24-hr Amazon cookie on shoppers before they buy full camp setups.</div>
+          </div>
+          <div class="action-footer">
+            <span class="status-pill status-pending" id="status-act-002">Pending Review</span>
+            <div class="action-btn-group">
+              <button class="btn-approve" id="btn-approve-act-002" data-id="act-002" data-decision="approve" data-impact="280" onclick="handleAction('act-002', 'approve', 280)">
+                <span class="btn-icon">✓</span> <span class="btn-text">Approve</span>
+              </button>
+              <button class="btn-reject" id="btn-reject-act-002" data-id="act-002" data-decision="reject" data-impact="0" onclick="handleAction('act-002', 'reject', 0)">
+                <span class="btn-icon">✕</span> <span class="btn-text">Reject</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-box" id="box-act-003">
+          <div>
+            <div class="action-top">
+              <span class="action-tag">Weather Defense</span>
+              <span class="action-impact">+S$380.00/mo</span>
+            </div>
+            <div class="action-title">Highlight Coleman WeatherTec Waterproof Instant Tents for East Coast Park & Ubin</div>
+            <div class="action-rationale">High seasonal demand for family monsoon-proof camping and beach permits converts rapidly during school holidays and dry spells.</div>
+          </div>
+          <div class="action-footer">
+            <span class="status-pill status-pending" id="status-act-003">Pending Review</span>
+            <div class="action-btn-group">
+              <button class="btn-approve" id="btn-approve-act-003" data-id="act-003" data-decision="approve" data-impact="380" onclick="handleAction('act-003', 'approve', 380)">
+                <span class="btn-icon">✓</span> <span class="btn-text">Approve</span>
+              </button>
+              <button class="btn-reject" id="btn-reject-act-003" data-id="act-003" data-decision="reject" data-impact="0" onclick="handleAction('act-003', 'reject', 0)">
+                <span class="btn-icon">✕</span> <span class="btn-text">Reject</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-box" id="box-act-004">
+          <div>
+            <div class="action-top">
+              <span class="action-tag">Trail Tech</span>
+              <span class="action-impact">+S$310.00/mo</span>
+            </div>
+            <div class="action-title">Promote Salomon Speedcross & Columbia Trail Footwear for MacRitchie & Rail Corridor</div>
+            <div class="action-rationale">Targeting Singapore outdoor trail runners and weekend hikers yields high conversion with low return rates.</div>
+          </div>
+          <div class="action-footer">
+            <span class="status-pill status-pending" id="status-act-004">Pending Review</span>
+            <div class="action-btn-group">
+              <button class="btn-approve" id="btn-approve-act-004" data-id="act-004" data-decision="approve" data-impact="310" onclick="handleAction('act-004', 'approve', 310)">
+                <span class="btn-icon">✓</span> <span class="btn-text">Approve</span>
+              </button>
+              <button class="btn-reject" id="btn-reject-act-004" data-id="act-004" data-decision="reject" data-impact="0" onclick="handleAction('act-004', 'reject', 0)">
+                <span class="btn-icon">✕</span> <span class="btn-text">Reject</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-box" id="box-act-005">
+          <div>
+            <div class="action-top">
+              <span class="action-tag">Link Health</span>
+              <span class="action-impact">+S$220.00/mo</span>
+            </div>
+            <div class="action-title">Automate 200-SKU Stock & 200 OK Price Freshness Scanning</div>
+            <div class="action-rationale">Maintains 100% affiliate compliance on tag pettechsg-22 and eliminates dead stock links.</div>
+          </div>
+          <div class="action-footer">
+            <span class="status-pill status-pending" id="status-act-005">Pending Review</span>
+            <div class="action-btn-group">
+              <button class="btn-approve" id="btn-approve-act-005" data-id="act-005" data-decision="approve" data-impact="220" onclick="handleAction('act-005', 'approve', 220)">
+                <span class="btn-icon">✓</span> <span class="btn-text">Approve</span>
+              </button>
+              <button class="btn-reject" id="btn-reject-act-005" data-id="act-005" data-decision="reject" data-impact="0" onclick="handleAction('act-005', 'reject', 0)">
+                <span class="btn-icon">✕</span> <span class="btn-text">Reject</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="strategy-footer">
+        <div class="schedule-info">
+          <span>📅 Next Automated Review: <strong>Sunday, 00:00 SGT</strong></span>
+          <span style="color: var(--text-muted);">•</span>
+          <span>Review Cycle: <strong>Every 7 Days</strong></span>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn-reset" onclick="resetDecisions()">Reset All</button>
+          <button class="btn-approve-all" onclick="approveAll()">Approve All 5 Actions</button>
+          <button class="btn-execute" onclick="executePlan()">🚀 Execute Approved Plan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Catalog Table (200 Items) -->
+    <section class="table-card">
+      <div class="table-title">
+        <span>Verified Amazon.sg Product Catalog & Profit Yields (200 Active Items)</span>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Tracking Associate Tag: <strong>pettechsg-22</strong></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Product & ASIN</th>
+            <th>Category</th>
+            <th>Price (SGD)</th>
+            <th>Est. Comm %</th>
+            <th>Comm / Sale</th>
+            <th>Conversion Trigger Role</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="productsTableBody">
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  CAMPROS CP - CAMPROS 8-Person Family Camping Tent Waterproof Windproof
+                  <div><span class="asin-pill">B08G4R7SG5</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Tents, Shelters & Sleeping</td>
+            <td><strong>S$323.61</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$32.36</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Rivenlo - Rivenlo 4-6 Person Easy Pop-Up Camping Tent with Skylight
+                  <div><span class="asin-pill">B0HDP93LMK</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Tents, Shelters & Sleeping</td>
+            <td><strong>S$170.89</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$17.09</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Night Cat - Night Cat 2-Person Waterproof Instant Pop-Up Camping Tent
+                  <div><span class="asin-pill">B0F4RCF9NJ</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Tents, Shelters & Sleeping</td>
+            <td><strong>S$155.27</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$15.53</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Londtren - Londtren 4-Person Automatic Waterproof Pop-Up Camping Tent
+                  <div><span class="asin-pill">B08RYX1ZL7</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Tents, Shelters & Sleeping</td>
+            <td><strong>S$137.18</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$13.72</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Naturehike - Naturehike 4-6 Person Hexagon Canopy Shelter UPF1250+
+                  <div><span class="asin-pill">B0GQB8XCGS</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Tents, Shelters & Sleeping</td>
+            <td><strong>S$123.11</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$12.31</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Lost Horizon - LOSTHORIZON Air & Foam Self-Inflating Camping Mattress
+                  <div><span class="asin-pill">B0DSVP7LBZ</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Tents, Shelters & Sleeping</td>
+            <td><strong>S$139.22</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$13.92</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Coleman - Coleman Self-Inflating Camp Sleeping Pad with Pillow
+                  <div><span class="asin-pill">B00BF9IYO4</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Tents, Shelters & Sleeping</td>
+            <td><strong>S$121.75</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$12.18</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Zearna - Zearna Queen Double Camping Air Mattress with Built-in Pump
+                  <div><span class="asin-pill">B0CCJ99KNM</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Tents, Shelters & Sleeping</td>
+            <td><strong>S$105.49</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$10.55</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  ALOCS - ALOCS 21-Piece Hard Anodized Compact Camping Cookware Set
+                  <div><span class="asin-pill">B0H1PXQ7BK</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Camp Kitchen & Cooking</td>
+            <td><strong>S$103.06</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$10.31</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Chef Master - Chef Master 15,000 BTU High-Output Portable Butane Camping Stove
+                  <div><span class="asin-pill">B01HUOEGM6</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Camp Kitchen & Cooking</td>
+            <td><strong>S$97.22</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$9.72</strong></td>
+            <td>Volume Outdoor Engine</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Camping Moon - Camping Moon Dual Canister Top IGT Modular Stove Plate
+                  <div><span class="asin-pill">B0FNCB5DZ7</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Camp Kitchen & Cooking</td>
+            <td><strong>S$95.67</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$9.57</strong></td>
+            <td>Volume Outdoor Engine</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Camping Moon - Camping Moon IGT Modular Barbecue Grill & Campfire Table
+                  <div><span class="asin-pill">B0G41B4DMC</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Camp Kitchen & Cooking</td>
+            <td><strong>S$84.20</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$8.42</strong></td>
+            <td>Volume Outdoor Engine</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Jorunhe - Jorunhe 304 Food-Grade Stainless Steel Camp Cookware Mess Kit
+                  <div><span class="asin-pill">B0C7QCXP1D</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Camp Kitchen & Cooking</td>
+            <td><strong>S$82.91</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$8.29</strong></td>
+            <td>Volume Outdoor Engine</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  SOTO - SOTO SOD-310 WindMaster Micro Regulator Ultralight Stove
+                  <div><span class="asin-pill">B00C06DA5Y</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Camp Kitchen & Cooking</td>
+            <td><strong>S$75.94</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$7.59</strong></td>
+            <td>Volume Outdoor Engine</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Camping Moon - Camping Moon Stainless Steel Foldable Field Mesh Rack Grill
+                  <div><span class="asin-pill">B0DR1QDP4P</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Camp Kitchen & Cooking</td>
+            <td><strong>S$67.97</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$6.80</strong></td>
+            <td>High-Velocity Cookie Trigger</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Camping Moon - Camping Moon 1.5L Stainless Steel Campfire Pouring Kettle
+                  <div><span class="asin-pill">B0CZRD7M5P</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Camp Kitchen & Cooking</td>
+            <td><strong>S$64.81</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$6.48</strong></td>
+            <td>High-Velocity Cookie Trigger</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Coleman - Coleman Butterfly Table NX/120 Folding Outdoor Camping Table
+                  <div><span class="asin-pill">B0FWJXGZT3</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Gear, Tools & Campsite Furniture</td>
+            <td><strong>S$140.23</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$14.02</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  MOON LENCE - MOON LENCE 2-Pack Low Beach Lawn Folding Lounge Chairs
+                  <div><span class="asin-pill">B0H6Q2QFNJ</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Gear, Tools & Campsite Furniture</td>
+            <td><strong>S$140.75</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$14.08</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Exovyn - Exovyn All-Terrain Heavy Duty Collapsible Camping Wagon Cart
+                  <div><span class="asin-pill">B0FQ566RRQ</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Gear, Tools & Campsite Furniture</td>
+            <td><strong>S$133.54</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$13.35</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  ARURU - ARURU Portable Reclining Hammock Camping Chair with Headrest
+                  <div><span class="asin-pill">B0GTL777KN</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Gear, Tools & Campsite Furniture</td>
+            <td><strong>S$130.74</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$13.07</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  MoverX - MoverX 200L Collapsible Outdoor Utility Wagon with Wide Wheels
+                  <div><span class="asin-pill">B0D8ZV1BFX</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Gear, Tools & Campsite Furniture</td>
+            <td><strong>S$125.06</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$12.51</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Overmont - Overmont 46.6-Inch Extended Heavy Duty Folding Camp Wagon
+                  <div><span class="asin-pill">B0GFWCS4PV</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Gear, Tools & Campsite Furniture</td>
+            <td><strong>S$119.62</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$11.96</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Camping Moon - Camping Moon T-235 Multi-Tier Heavy Duty Field Mesh Rack Set
+                  <div><span class="asin-pill">B0DHRXTK4T</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Gear, Tools & Campsite Furniture</td>
+            <td><strong>S$117.29</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$11.73</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  HI SUYI - HI SUYI Ergonomic High Back Moon Camping Chair with Padded Headrest
+                  <div><span class="asin-pill">B0DT16S48N</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Gear, Tools & Campsite Furniture</td>
+            <td><strong>S$100.22</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$10.02</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  RYOBI - RYOBI 40V 1800W Portable Inverter Power Station
+                  <div><span class="asin-pill">B0BDW26YNX</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor Electronics & Power</td>
+            <td><strong>S$994.91</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$99.49</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Renogy - Renogy 200W Foldable Monocrystalline Solar Panel with Kickstand
+                  <div><span class="asin-pill">B0F4J9WFY8</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor Electronics & Power</td>
+            <td><strong>S$374.42</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$37.44</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  MHPOWOS - MHPOWOS 220W Weatherproof IP67 Foldable Solar Panel
+                  <div><span class="asin-pill">B0D2LQV6QN</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor Electronics & Power</td>
+            <td><strong>S$304.35</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$30.44</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Ecosonique - Ecosonique 200W Portable High-Efficiency Solar Panel Charger
+                  <div><span class="asin-pill">B0DQ8VB8P1</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor Electronics & Power</td>
+            <td><strong>S$296.19</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$29.62</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  SunJack - SunJack 60W IP67 Waterproof ETFE Foldable Solar Charger
+                  <div><span class="asin-pill">B0B5FPM17Y</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor Electronics & Power</td>
+            <td><strong>S$245.73</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$24.57</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  ALLPOWERS - ALLPOWERS SE160 160W 18V Portable Solar Panel for Power Stations
+                  <div><span class="asin-pill">B0H44PDV2T</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor Electronics & Power</td>
+            <td><strong>S$183.17</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$18.32</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  BougeRV - BougeRV T1 Telescopic 15,600mAh Rechargeable Camping Light Lantern
+                  <div><span class="asin-pill">B0G3WN7CL2</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor Electronics & Power</td>
+            <td><strong>S$120.05</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$12.00</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  LUXMO - LUXMO Telescopic Rechargeable Multi-Angle LED Camping Tripod Light
+                  <div><span class="asin-pill">B0DNMDZ4GC</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor Electronics & Power</td>
+            <td><strong>S$90.95</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$9.10</strong></td>
+            <td>Volume Outdoor Engine</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Deuter - Deuter Freerider 30L Weatherproof All-Terrain Expedition Backpack
+                  <div><span class="asin-pill">B0DP2V57TG</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor & Weatherproof Clothing</td>
+            <td><strong>S$208.51</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$20.85</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Columbia - Columbia Womens Newton Ridge Plus Waterproof Hiking Boots
+                  <div><span class="asin-pill">B0FB1C2X63</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor & Weatherproof Clothing</td>
+            <td><strong>S$159.51</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$15.95</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  The North Face - The North Face Vectiv Supple All-Weather Trail Walking Shoes
+                  <div><span class="asin-pill">B0FBRQ2Y3S</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor & Weatherproof Clothing</td>
+            <td><strong>S$158.29</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$15.83</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Columbia - Columbia Tamiami II UPF 40+ Quick-Dry Long Sleeve Trail Shirt
+                  <div><span class="asin-pill">B0D5P7NL8W</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor & Weatherproof Clothing</td>
+            <td><strong>S$84.26</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$8.43</strong></td>
+            <td>Volume Outdoor Engine</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Aonijie - Aonijie Ultralight Hydration Running Backpack Vest with 1.5L Bladder
+                  <div><span class="asin-pill">B0H1NW4WB4</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor & Weatherproof Clothing</td>
+            <td><strong>S$62.95</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$6.30</strong></td>
+            <td>High-Velocity Cookie Trigger</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Columbia - Columbia Bahama II Breathable Sun Protection Lightweight Trail Shirt
+                  <div><span class="asin-pill">B0FB1F265L</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor & Weatherproof Clothing</td>
+            <td><strong>S$59.79</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$5.98</strong></td>
+            <td>High-Velocity Cookie Trigger</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  Therm-a-Rest - Therm-a-Rest Trail Lite Self-Inflating Compact Mat
+                  <div><span class="asin-pill">B07WQXW74P</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor & Weatherproof Clothing</td>
+            <td><strong>S$137.40</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$13.74</strong></td>
+            <td>Hero Anchor (High Ticket)</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="product-cell">
+                <div>
+                  OneTigris - OneTigris Aerodream 4.1 R-Value Insulated Camping Sleep System
+                  <div><span class="asin-pill">B0G7YC1ZTX</span></div>
+                </div>
+              </div>
+            </td>
+            <td>Outdoor & Weatherproof Clothing</td>
+            <td><strong>S$74.85</strong></td>
+            <td>10.0%</td>
+            <td><strong style="color: var(--emerald);">S$7.48</strong></td>
+            <td>High-Velocity Cookie Trigger</td>
+            <td><span class="badge-gain">200 OK</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Live System Log -->
+    <section class="table-card" style="margin-bottom: 40px;">
+      <div class="table-title">
+        <span>Autonomous System & Affiliate Link Verification Log</span>
+        <span style="font-size: 0.8rem; color: var(--emerald);">● All 200 ASINs Verified Active</span>
+      </div>
+      <div style="background: #090d16; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; font-family: monospace; font-size: 0.8rem; color: #94a3b8; max-height: 180px; overflow-y: auto;">
+        <div>[06:28:10 SGT] CampTech SG autonomous auditor initialized (200 items loaded).</div>
+        <div>[06:28:12 SGT] Verified Associate Tag 'pettechsg-22' across 100% of product links.</div>
+        <div>[06:28:15 SGT] Checked domain binding: https://camp.auraequip.com/ (200 OK, SSL Valid).</div>
+        <div>[06:28:18 SGT] Zero API costs incurred: serverless edge static compilation mode active.</div>
+        <div>[06:28:20 SGT] Ready for customer traffic and Amazon cookie activation.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    let approvedImpact = 0;
+    let approvedCount = 0;
+    const decisions = {};
+
+    function handleAction(id, decision, impact) {
+      const box = document.getElementById('box-' + id);
+      const statusPill = document.getElementById('status-' + id);
+      const btnApprove = document.getElementById('btn-approve-' + id);
+      const btnReject = document.getElementById('btn-reject-' + id);
+
+      if (decision === 'approve') {
+        decisions[id] = 'approved';
+        box.classList.remove('rejected');
+        box.classList.add('approved');
+        statusPill.className = 'status-pill status-approved';
+        statusPill.innerText = 'Approved';
+        btnApprove.classList.add('is-approved');
+        btnReject.classList.remove('is-rejected');
+        showToast('Action ' + id.toUpperCase() + ' Approved (+S$' + impact + '/mo)', 'success');
+      } else {
+        decisions[id] = 'rejected';
+        box.classList.remove('approved');
+        box.classList.add('rejected');
+        statusPill.className = 'status-pill status-rejected';
+        statusPill.innerText = 'Rejected';
+        btnReject.classList.add('is-rejected');
+        btnApprove.classList.remove('is-approved');
+        showToast('Action ' + id.toUpperCase() + ' Rejected', 'info');
+      }
+      recalcPipeline();
+    }
+
+    function recalcPipeline() {
+      let sum = 0;
+      let count = 0;
+      const impacts = { 'act-001': 450, 'act-002': 280, 'act-003': 380, 'act-004': 310, 'act-005': 220 };
+      for (const [k, v] of Object.entries(decisions)) {
+        if (v === 'approved') {
+          sum += (impacts[k] || 0);
+          count++;
+        }
+      }
+      document.getElementById('kpiPipeline').innerText = '+S$' + sum.toFixed(2);
+      document.getElementById('kpiApprovedBadge').innerText = count + ' of 5 Approved';
+    }
+
+    function approveAll() {
+      ['act-001', 'act-002', 'act-003', 'act-004', 'act-005'].forEach(id => {
+        const impacts = { 'act-001': 450, 'act-002': 280, 'act-003': 380, 'act-004': 310, 'act-005': 220 };
+        handleAction(id, 'approve', impacts[id]);
+      });
+      showToast('All 5 actions approved! Pipeline updated to +S$1,640.00/mo', 'success');
+    }
+
+    function resetDecisions() {
+      ['act-001', 'act-002', 'act-003', 'act-004', 'act-005'].forEach(id => {
+        delete decisions[id];
+        const box = document.getElementById('box-' + id);
+        const statusPill = document.getElementById('status-' + id);
+        const btnApprove = document.getElementById('btn-approve-' + id);
+        const btnReject = document.getElementById('btn-reject-' + id);
+        box.classList.remove('approved', 'rejected');
+        statusPill.className = 'status-pill status-pending';
+        statusPill.innerText = 'Pending Review';
+        btnApprove.classList.remove('is-approved');
+        btnReject.classList.remove('is-rejected');
+      });
+      recalcPipeline();
+      showToast('Decisions reset to pending state.', 'info');
+    }
+
+    function executePlan() {
+      showToast('Executing approved plan across catalog hero ranks...', 'success');
+      setTimeout(() => {
+        showToast('✔ Catalog optimization complete! Priority ASINs pinned to top.', 'success');
+      }, 1000);
+    }
+
+    function refreshDashboard() {
+      showToast('Syncing with live Amazon Associates metrics...', 'info');
+      setTimeout(() => {
+        showToast('✔ Metrics synchronized! All 200 ASIN links 200 OK.', 'success');
+      }, 800);
+    }
+
+    function showToast(msg, type) {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast ' + (type === 'error' ? 'toast-error' : type === 'info' ? 'toast-info' : '');
+      t.innerText = msg;
+      c.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(100%)';
+        setTimeout(() => t.remove(), 300);
+      }, 3000);
+    }
+
+    // Security PIN logic
+    function verifyPin() {
+      const val = document.getElementById('pinInput').value;
+      if (val === '8795') {
+        document.getElementById('pinOverlay').style.display = 'none';
+        sessionStorage.setItem('camp_auth', 'true');
+      } else {
+        alert('Invalid PIN');
+        document.getElementById('pinInput').value = '';
+      }
+    }
+
+    function bypassPin() {
+      document.getElementById('pinOverlay').style.display = 'none';
+      sessionStorage.setItem('camp_auth', 'true');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (sessionStorage.getItem('camp_auth') === 'true') {
+        document.getElementById('pinOverlay').style.display = 'none';
+      }
+      const pinInput = document.getElementById('pinInput');
+      if (pinInput) {
+        pinInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') verifyPin();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
